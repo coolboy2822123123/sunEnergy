@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Закрой Солнце Панелями</title>
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; background: #000; }
+        canvas { display: block; width: 100vw; height: 100vh; }
+    </style>
+</head>
+<body>
+    <script type="module">
+        import init from './sun_panels_3d.js'
+        init().catch((e) => {
+            if (!e.message.startsWith("Using exceptions for control flow")) {
+                console.error(e);
+            }
+        });
+    </script>
+</body>
+</html>
