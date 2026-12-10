@@ -1,8 +1,17 @@
 #import bevy_pbr::forward_io::VertexOutput
 
-@group(2) @binding(0) var<uniform> time: f32;
-@group(2) @binding(1) var<uniform> base_color: vec4<f32>;
-@group(2) @binding(2) var<uniform> hot_color: vec4<f32>;
+// Одна uniform-структура размером 48 байт (кратно 16) — требование WebGL2/wgpu.
+// Должна совпадать с SunPlasmaUniform в sun_material.rs.
+struct SunPlasmaUniform {
+    time: f32,
+    _pad0: f32,
+    _pad1: f32,
+    _pad2: f32,
+    base_color: vec4<f32>,
+    hot_color: vec4<f32>,
+}
+
+@group(2) @binding(0) var<uniform> u: SunPlasmaUniform;
 
 fn hash(p: vec3<f32>) -> f32 {
     let p3 = fract(p * vec3<f32>(0.1031, 0.1030, 0.0973));
@@ -39,16 +48,15 @@ fn fbm(p: vec3<f32>) -> f32 {
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
-    // Локальная позиция как направление от центра
     let local_pos = in.world_position.xyz;
     let dir = normalize(local_pos);
 
-    let t = time * 0.3;
+    let t = u.time * 0.3;
     let n1 = fbm(dir * 4.0 + vec3<f32>(t, 0.0, 0.0));
     let n2 = fbm(dir * 8.0 - vec3<f32>(0.0, t * 1.3, t * 0.7));
     let n = n1 * 0.6 + n2 * 0.4;
 
-    let c = mix(base_color.rgb, hot_color.rgb, smoothstep(0.3, 0.7, n));
+    let c = mix(u.base_color.rgb, u.hot_color.rgb, smoothstep(0.3, 0.7, n));
     let emission = c * (3.0 + n * 5.0);
 
     return vec4<f32>(emission, 1.0);
